@@ -1,0 +1,20 @@
+# Separate wind tunnel simulator project
+wind_tunnel_sim/
+
+# Build artifacts
+build/
+wind_tunnel_sim/build/
+*.o
+*.d
+*.a
+*.dylib
+*.so
+*.exe
+*.out
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
