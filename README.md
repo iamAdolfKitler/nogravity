@@ -5,6 +5,29 @@ A high-performance, zero-dependency **C++20 multi-physics engine** with a stable
 - **Automotive aerodynamics & airflow visualizers** (2D/3D Lattice Boltzmann CFD with Smagorinsky LES turbulence, 2D/3D staggered MAC Navier-Stokes CFD, STL mesh voxelizer, RK4 streamlines, $C_d$/$C_l$/$C_p$/Q-criterion, VTK & PPM export)
 - **General 3D rigid-body & multibody physics**
 
+## Capabilities
+
+- **3D Rigid-Body & Multibody Dynamics** (`include/nogravity/dynamics/`)
+  - 6-DOF rigid body simulation with inertia tensors, material properties, and collision filtering
+  - Broadphase sweep-and-prune + narrowphase collision detection (Sphere, Box SAT, Capsule, Plane)
+  - Constraints & joints: Distance, Spherical, Hinge (motors/limits), Slider (springs/motors), Gear, and Spring-Damper
+  - Substepped PGS / Sequential Impulse solver with warm-starting
+
+- **Computational Fluid Dynamics & Aerodynamics** (`include/nogravity/fluids/`)
+  - **2D & 3D Lattice Boltzmann Method (D2Q9 / D3Q19)** with Smagorinsky LES turbulence modeling and momentum-exchange drag/lift ($C_d$, $C_l$)
+  - **2D & 3D Incompressible Navier-Stokes** (staggered MAC grid, MacCormack advection, Red-Black SOR pressure solver)
+  - Automotive & aerodynamic wind tunnel tools: STL mesh loader & voxelizer, NACA airfoils, RK4 streamlines, surface pressure ($C_p$), Q-criterion vortex identification, and VTK / PPM export
+
+- **Thermodynamics & Engine Simulation** (`include/nogravity/thermo/`)
+  - Multi-cylinder 4-stroke coupled thermodynamic + slider-crank kinematic engine simulator
+  - Temperature-dependent gas properties, choked orifice valve flow, Wiebe combustion, and Woschni heat transfer
+  - Dyno torque, power, cylinder pressure/temperature, and MAP/RPM telemetry
+
+- **Core & Cross-Language Integration** (`include/nogravity/core/`, `nogravity_c.h`, `bindings/python/nogravity.py`)
+  - Zero external dependencies (pure C++20 + pthreads)
+  - Multi-core `ThreadPool` (`parallel_for`) and contiguous 2D/3D grids with bilinear/trilinear sampling
+  - Stable **C ABI** (`nogravity_c.h`) and **Python** `ctypes` bindings (`bindings/python/nogravity.py`)
+
 ## Architecture
 
 ```
