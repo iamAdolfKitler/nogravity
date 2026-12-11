@@ -1,9 +1,9 @@
-#include "aether/thermo/engine_sim.hpp"
-#include "aether/core/math.hpp"
+#include "nogravity/thermo/engine_sim.hpp"
+#include "nogravity/core/math.hpp"
 #include <algorithm>
 #include <cmath>
 
-namespace aether {
+namespace nogravity {
 
 EngineSimulator::EngineSimulator(const EngineSpec& spec) : spec_(spec) {
     if (static_cast<int>(spec_.crank_phase_deg.size()) != spec_.num_cylinders) {
@@ -391,4 +391,4 @@ void EngineSimulator::sync_to_rigid_body_rig(PhysicsWorld& world, const RigidBod
     }
 }
 
-} // namespace aether
+} // namespace nogravity

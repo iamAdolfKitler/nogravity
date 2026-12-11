@@ -1,8 +1,8 @@
 #pragma once
 
-#include "aether/core/types.hpp"
+#include "nogravity/core/types.hpp"
 
-namespace aether {
+namespace nogravity {
 namespace thermo {
 
 struct GasProperties {
@@ -45,4 +45,4 @@ double woschni_htc(
     double volume_m3, bool combustion_active);
 
 } // namespace thermo
-} // namespace aether
+} // namespace nogravity

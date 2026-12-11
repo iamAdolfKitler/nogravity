@@ -1,12 +1,12 @@
-#include "aether/aether.hpp"
+#include "nogravity/nogravity.hpp"
 #include <fstream>
 #include <iomanip>
 #include <iostream>
 
-using namespace aether;
+using namespace nogravity;
 
 int main() {
-    std::cout << "=== AetherPhysics 2.0L Inline-4 Coupled Engine Dyno Sweep ===\n";
+    std::cout << "=== NoGravity 2.0L Inline-4 Coupled Engine Dyno Sweep ===\n";
 
     EngineSpec spec; // Default 2.0L 4-cyl 10.5:1 CR
     EngineSimulator eng(spec);

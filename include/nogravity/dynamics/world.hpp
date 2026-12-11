@@ -1,13 +1,13 @@
 #pragma once
 
-#include "aether/dynamics/collision.hpp"
-#include "aether/dynamics/joints.hpp"
-#include "aether/dynamics/rigid_body.hpp"
+#include "nogravity/dynamics/collision.hpp"
+#include "nogravity/dynamics/joints.hpp"
+#include "nogravity/dynamics/rigid_body.hpp"
 #include <cstdint>
 #include <functional>
 #include <vector>
 
-namespace aether {
+namespace nogravity {
 
 struct SolverSettings {
     int velocity_iterations = 20;
@@ -71,4 +71,4 @@ private:
     std::vector<ContactManifold> manifolds_;
 };
 
-} // namespace aether
+} // namespace nogravity

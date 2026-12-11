@@ -1,6 +1,6 @@
-# AetherPhysics (`libaether`)
+# NoGravity (`libnogravity`)
 
-A high-performance, zero-dependency **C++20 multi-physics engine** with a stable **C ABI** (`aether_c.h`) and **Python bindings** (`bindings/python/aether.py`), built as a reusable foundation for:
+A high-performance, zero-dependency **C++20 multi-physics engine** with a stable **C ABI** (`nogravity_c.h`) and **Python bindings** (`bindings/python/nogravity.py`), built as a reusable foundation for:
 - **Internal combustion & mechanical engine simulators** (slider-crank kinematics, rigid-body multibody joints, compressible valve flow, Wiebe combustion, Woschni heat transfer, coupled crankshaft dynamics)
 - **Automotive aerodynamics & airflow visualizers** (2D/3D Lattice Boltzmann CFD with Smagorinsky LES turbulence, 2D/3D staggered MAC Navier-Stokes CFD, STL mesh voxelizer, RK4 streamlines, $C_d$/$C_l$/$C_p$/Q-criterion, VTK & PPM export)
 - **General 3D rigid-body & multibody physics**
@@ -8,9 +8,9 @@ A high-performance, zero-dependency **C++20 multi-physics engine** with a stable
 ## Architecture
 
 ```
-include/aether/
-├── aether.hpp                  # Umbrella C++20 header
-├── aether_c.h                  # Stable C ABI (FFI for C, Python, Rust, Zig, Unity, etc.)
+include/nogravity/
+├── nogravity.hpp                  # Umbrella C++20 header
+├── nogravity_c.h                  # Stable C ABI (FFI for C, Python, Rust, Zig, Unity, etc.)
 ├── core/
 │   ├── types.hpp               # Vec2, Vec3, Mat3, Quat, AABB
 │   ├── math.hpp                # Inertia tensors, exact slider-crank kinematics, segment math
@@ -35,7 +35,7 @@ include/aether/
 Requires only `clang++` (or `g++` with C++20) and `make` (or `cmake`). No external dependencies.
 
 ```bash
-make -j8 all       # Builds build/libaether.a, build/libaether.dylib (.so), tests, and examples
+make -j8 all       # Builds build/libnogravity.a, build/libnogravity.dylib (.so), tests, and examples
 make test          # Runs C++ unit/physics suites and Python C ABI integration tests
 ```
 
@@ -47,16 +47,16 @@ Run the included demos:
 
 ## Reusing in Future Projects
 
-- **C++20**: Add `include/` to your include path and link `build/libaether.a` (or use `add_subdirectory` in CMake and link `aether`).
-- **C / Rust / Zig / C# / Godot / Unreal**: Include `include/aether/aether_c.h` and link `build/libaether.dylib` (macOS) / `libaether.so` (Linux).
-- **Python**: Import `bindings/python/aether.py` (uses built-in `ctypes`, zero pip dependencies).
+- **C++20**: Add `include/` to your include path and link `build/libnogravity.a` (or use `add_subdirectory` in CMake and link `nogravity`).
+- **C / Rust / Zig / C# / Godot / Unreal**: Include `include/nogravity/nogravity_c.h` and link `build/libnogravity.dylib` (macOS) / `libnogravity.so` (Linux).
+- **Python**: Import `bindings/python/nogravity.py` (uses built-in `ctypes`, zero pip dependencies).
 
 ### Example: 3D Car Airflow Visualizer Backend (C++)
 ```cpp
-#include "aether/aether.hpp"
+#include "nogravity/nogravity.hpp"
 
-aether::AeroTunnel3D tunnel;
-aether::TriangleMesh car;
+nogravity::AeroTunnel3D tunnel;
+nogravity::TriangleMesh car;
 car.load_stl("my_car.stl");
 tunnel.voxelize_mesh(car);
 tunnel.finalize_geometry();
@@ -69,12 +69,12 @@ tunnel.export_vtk("car_flow.vtk");
 
 ### Example: Coupled Inline-4 Engine Simulator (C++)
 ```cpp
-#include "aether/aether.hpp"
+#include "nogravity/nogravity.hpp"
 
-aether::EngineSimulator engine; // 2.0L I4, 10.5:1 CR, 1-3-4-2 firing order
+nogravity::EngineSimulator engine; // 2.0L I4, 10.5:1 CR, 1-3-4-2 firing order
 engine.reset(1200.0);
 
-aether::EngineControls ctrl;
+nogravity::EngineControls ctrl;
 ctrl.throttle = 0.85;
 ctrl.spark_advance_deg = 24.0;
 ctrl.load_torque_nm = 110.0;

@@ -5,7 +5,7 @@ LDFLAGS ?= -pthread
 UNAME_S := $(shell uname -s)
 ifeq ($(UNAME_S),Darwin)
   SHARED_EXT := dylib
-  SHARED_FLAGS := -dynamiclib -Wl,-install_name,@rpath/libaether.dylib
+  SHARED_FLAGS := -dynamiclib -Wl,-install_name,@rpath/libnogravity.dylib
 else
   SHARED_EXT := so
   SHARED_FLAGS := -shared
@@ -23,11 +23,11 @@ CORE_SRCS := \
 	src/fluids/aerodynamics.cpp \
 	src/thermo/gas.cpp \
 	src/thermo/engine_sim.cpp \
-	src/c_api/aether_c.cpp
+	src/c_api/nogravity_c.cpp
 
 OBJS := $(patsubst src/%.cpp,$(BUILD_DIR)/obj/%.o,$(CORE_SRCS))
-STATIC_LIB := $(BUILD_DIR)/libaether.a
-SHARED_LIB := $(BUILD_DIR)/libaether.$(SHARED_EXT)
+STATIC_LIB := $(BUILD_DIR)/libnogravity.a
+SHARED_LIB := $(BUILD_DIR)/libnogravity.$(SHARED_EXT)
 
 TEST_BINS := \
 	$(BUILD_DIR)/bin/test_math_dynamics \

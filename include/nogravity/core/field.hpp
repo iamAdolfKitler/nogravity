@@ -1,6 +1,6 @@
 #pragma once
 
-#include "aether/core/types.hpp"
+#include "nogravity/core/types.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-namespace aether {
+namespace nogravity {
 
 template <typename T>
 class Grid2D {
@@ -128,4 +128,4 @@ private:
     std::vector<T> data_;
 };
 
-} // namespace aether
+} // namespace nogravity

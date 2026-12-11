@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <limits>
 
-namespace aether {
+namespace nogravity {
 
 using Real = double;
 using FluidReal = float;
@@ -295,4 +295,4 @@ struct AABB {
     Vec3 extents() const { return 0.5 * (max - min); }
 };
 
-} // namespace aether
+} // namespace nogravity

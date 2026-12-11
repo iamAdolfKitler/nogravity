@@ -1,11 +1,11 @@
-#include "aether/fluids/navier_stokes.hpp"
-#include "aether/core/math.hpp"
-#include "aether/core/thread_pool.hpp"
+#include "nogravity/fluids/navier_stokes.hpp"
+#include "nogravity/core/math.hpp"
+#include "nogravity/core/thread_pool.hpp"
 #include <algorithm>
 #include <cmath>
 #include <random>
 
-namespace aether {
+namespace nogravity {
 
 // =============================================================================
 // Fluid2D (MAC Staggered Incompressible Navier-Stokes)
@@ -779,4 +779,4 @@ void Fluid3D::step(double dt) {
     apply_boundary_conditions();
 }
 
-} // namespace aether
+} // namespace nogravity

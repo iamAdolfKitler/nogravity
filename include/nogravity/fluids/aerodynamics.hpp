@@ -1,12 +1,12 @@
 #pragma once
 
-#include "aether/core/types.hpp"
-#include "aether/fluids/lbm.hpp"
+#include "nogravity/core/types.hpp"
+#include "nogravity/fluids/lbm.hpp"
 #include <functional>
 #include <string>
 #include <vector>
 
-namespace aether {
+namespace nogravity {
 
 enum class CarBodyStyle : std::uint8_t {
     Sedan = 0,
@@ -178,4 +178,4 @@ private:
     std::uint64_t total_steps_ = 0;
 };
 
-} // namespace aether
+} // namespace nogravity

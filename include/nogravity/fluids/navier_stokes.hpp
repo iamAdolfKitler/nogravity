@@ -1,11 +1,11 @@
 #pragma once
 
-#include "aether/core/field.hpp"
-#include "aether/core/types.hpp"
+#include "nogravity/core/field.hpp"
+#include "nogravity/core/types.hpp"
 #include <cstdint>
 #include <vector>
 
-namespace aether {
+namespace nogravity {
 
 enum class DomainBoundaryMode : std::uint8_t {
     ClosedBox = 0,
@@ -148,4 +148,4 @@ private:
     Grid3D<std::uint8_t> solid_;
 };
 
-} // namespace aether
+} // namespace nogravity

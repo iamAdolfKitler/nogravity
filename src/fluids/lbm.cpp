@@ -1,9 +1,9 @@
-#include "aether/fluids/lbm.hpp"
-#include "aether/core/thread_pool.hpp"
+#include "nogravity/fluids/lbm.hpp"
+#include "nogravity/core/thread_pool.hpp"
 #include <algorithm>
 #include <cmath>
 
-namespace aether {
+namespace nogravity {
 
 namespace {
 
@@ -743,4 +743,4 @@ Vec3 LBM3D::velocity_trilinear(double fx, double fy, double fz) const {
     };
 }
 
-} // namespace aether
+} // namespace nogravity

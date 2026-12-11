@@ -1,10 +1,10 @@
 #pragma once
 
-#include "aether/dynamics/rigid_body.hpp"
+#include "nogravity/dynamics/rigid_body.hpp"
 #include <cstdint>
 #include <vector>
 
-namespace aether {
+namespace nogravity {
 
 enum class JointType : std::uint8_t {
     Distance = 0,
@@ -92,4 +92,4 @@ void prepare_joint(Joint& j, RigidBody& a, RigidBody& b, Real dt);
 void warm_start_joint(Joint& j, RigidBody& a, RigidBody& b);
 void solve_joint_velocity(Joint& j, RigidBody& a, RigidBody& b);
 
-} // namespace aether
+} // namespace nogravity

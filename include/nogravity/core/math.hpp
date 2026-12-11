@@ -1,10 +1,10 @@
 #pragma once
 
-#include "aether/core/types.hpp"
+#include "nogravity/core/types.hpp"
 #include <algorithm>
 #include <cmath>
 
-namespace aether {
+namespace nogravity {
 namespace math {
 
 template <typename T>
@@ -180,4 +180,4 @@ inline void closest_points_segments(
 }
 
 } // namespace math
-} // namespace aether
+} // namespace nogravity

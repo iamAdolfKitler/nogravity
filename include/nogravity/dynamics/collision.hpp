@@ -1,10 +1,10 @@
 #pragma once
 
-#include "aether/dynamics/rigid_body.hpp"
+#include "nogravity/dynamics/rigid_body.hpp"
 #include <cstdint>
 #include <vector>
 
-namespace aether {
+namespace nogravity {
 
 struct ContactPoint {
     Vec3 position;     // World space contact position
@@ -26,4 +26,4 @@ struct ContactManifold {
 void detect_collisions(const std::vector<RigidBody>& bodies, std::vector<ContactManifold>& out_manifolds);
 bool collide_pair(const RigidBody& a, const RigidBody& b, ContactManifold& manifold);
 
-} // namespace aether
+} // namespace nogravity

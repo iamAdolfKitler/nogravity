@@ -1,9 +1,9 @@
-#include "aether/dynamics/world.hpp"
-#include "aether/core/math.hpp"
+#include "nogravity/dynamics/world.hpp"
+#include "nogravity/core/math.hpp"
 #include <algorithm>
 #include <cmath>
 
-namespace aether {
+namespace nogravity {
 
 std::uint32_t PhysicsWorld::add_body(const RigidBody& body) {
     RigidBody b = body;
@@ -392,4 +392,4 @@ void PhysicsWorld::step_sub(Real sub_dt) {
     }
 }
 
-} // namespace aether
+} // namespace nogravity

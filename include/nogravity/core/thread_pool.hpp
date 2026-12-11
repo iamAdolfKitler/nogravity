@@ -8,7 +8,7 @@
 #include <thread>
 #include <vector>
 
-namespace aether {
+namespace nogravity {
 
 class ThreadPool {
 public:
@@ -64,4 +64,4 @@ private:
     bool stop_ = false;
 };
 
-} // namespace aether
+} // namespace nogravity

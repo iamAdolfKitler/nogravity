@@ -1,9 +1,9 @@
-#include "aether/dynamics/collision.hpp"
-#include "aether/core/math.hpp"
+#include "nogravity/dynamics/collision.hpp"
+#include "nogravity/core/math.hpp"
 #include <algorithm>
 #include <cmath>
 
-namespace aether {
+namespace nogravity {
 
 namespace {
 
@@ -499,4 +499,4 @@ void detect_collisions(const std::vector<RigidBody>& bodies, std::vector<Contact
     }
 }
 
-} // namespace aether
+} // namespace nogravity

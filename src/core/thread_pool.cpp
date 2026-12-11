@@ -1,8 +1,8 @@
-#include "aether/core/thread_pool.hpp"
+#include "nogravity/core/thread_pool.hpp"
 
 #include <algorithm>
 
-namespace aether {
+namespace nogravity {
 
 namespace {
 thread_local bool tl_is_worker = false;
@@ -105,4 +105,4 @@ void ThreadPool::parallel_for_impl(
     });
 }
 
-} // namespace aether
+} // namespace nogravity

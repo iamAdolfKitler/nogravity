@@ -1,9 +1,9 @@
-#include "aether/thermo/gas.hpp"
-#include "aether/core/math.hpp"
+#include "nogravity/thermo/gas.hpp"
+#include "nogravity/core/math.hpp"
 #include <algorithm>
 #include <cmath>
 
-namespace aether {
+namespace nogravity {
 namespace thermo {
 
 GasProperties evaluate_gas_properties(double temperature_k, double burned_fraction) {
@@ -89,4 +89,4 @@ double woschni_htc(
 }
 
 } // namespace thermo
-} // namespace aether
+} // namespace nogravity

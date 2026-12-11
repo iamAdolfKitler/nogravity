@@ -1,9 +1,9 @@
-#include "aether/dynamics/joints.hpp"
-#include "aether/core/math.hpp"
+#include "nogravity/dynamics/joints.hpp"
+#include "nogravity/core/math.hpp"
 #include <algorithm>
 #include <cmath>
 
-namespace aether {
+namespace nogravity {
 
 namespace {
 
@@ -295,4 +295,4 @@ void solve_joint_velocity(Joint& j, RigidBody& a, RigidBody& b) {
     }
 }
 
-} // namespace aether
+} // namespace nogravity

@@ -1,10 +1,10 @@
 #pragma once
 
-#include "aether/core/math.hpp"
-#include "aether/core/types.hpp"
+#include "nogravity/core/math.hpp"
+#include "nogravity/core/types.hpp"
 #include <cstdint>
 
-namespace aether {
+namespace nogravity {
 
 enum class BodyType : std::uint8_t {
     Dynamic = 0,
@@ -230,4 +230,4 @@ struct RigidBody {
     }
 };
 
-} // namespace aether
+} // namespace nogravity

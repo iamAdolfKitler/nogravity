@@ -1,9 +1,9 @@
-#include "aether/aether.hpp"
+#include "nogravity/nogravity.hpp"
 #include <cassert>
 #include <cmath>
 #include <iostream>
 
-using namespace aether;
+using namespace nogravity;
 
 #define CHECK(cond) do { \
     if (!(cond)) { \

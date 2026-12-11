@@ -1,11 +1,11 @@
-#include "aether/aether.hpp"
+#include "nogravity/nogravity.hpp"
 #include <cmath>
 #include <cstdio>
 #include <fstream>
 #include <iostream>
 #include <vector>
 
-using namespace aether;
+using namespace nogravity;
 
 #define CHECK(cond) do { \
     if (!(cond)) { \
@@ -143,7 +143,7 @@ int main() {
         CHECK(tel.frontal_area_m2 > 1.0 && tel.frontal_area_m2 < 4.0);
 
         // Test ASCII STL loader + voxelizer with a unit box
-        std::string tmp_stl = "/tmp/aether_test_box.stl";
+        std::string tmp_stl = "/tmp/nogravity_test_box.stl";
         {
             std::ofstream s(tmp_stl);
             auto tri = [&](Vec3 a, Vec3 b, Vec3 c) {

@@ -1,11 +1,11 @@
-#include "aether/aether.hpp"
+#include "nogravity/nogravity.hpp"
 #include <chrono>
 #include <iostream>
 
-using namespace aether;
+using namespace nogravity;
 
 int main() {
-    std::cout << "=== AetherPhysics Car Aerodynamics Wind Tunnel Demo ===\n";
+    std::cout << "=== NoGravity Car Aerodynamics Wind Tunnel Demo ===\n";
 
     // 1. 2D High-resolution Car Comparison (Sedan vs Fastback vs SportsGT vs AhmedBody)
     struct Case { const char* name; CarBodyStyle style; };

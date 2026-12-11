@@ -1,12 +1,12 @@
 #pragma once
 
-#include "aether/core/types.hpp"
-#include "aether/dynamics/world.hpp"
-#include "aether/thermo/gas.hpp"
+#include "nogravity/core/types.hpp"
+#include "nogravity/dynamics/world.hpp"
+#include "nogravity/thermo/gas.hpp"
 #include <cstdint>
 #include <vector>
 
-namespace aether {
+namespace nogravity {
 
 struct EngineSpec {
     int num_cylinders = 4;
@@ -140,4 +140,4 @@ private:
     EngineTelemetry telemetry_{};
 };
 
-} // namespace aether
+} // namespace nogravity

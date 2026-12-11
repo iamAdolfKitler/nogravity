@@ -1,5 +1,5 @@
-#include "aether/fluids/aerodynamics.hpp"
-#include "aether/core/math.hpp"
+#include "nogravity/fluids/aerodynamics.hpp"
+#include "nogravity/core/math.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -7,7 +7,7 @@
 #include <fstream>
 #include <sstream>
 
-namespace aether {
+namespace nogravity {
 
 namespace {
 
@@ -338,7 +338,7 @@ bool AeroTunnel2D::export_vtk(const std::string& path) const {
     const int nx = lbm_.nx(), ny = lbm_.ny();
     const double scale = cfg_.wind_speed_ms / cfg_.u_lattice;
 
-    out << "# vtk DataFile Version 3.0\nAetherPhysics 2D Aero Field\nASCII\n"
+    out << "# vtk DataFile Version 3.0\nNoGravity 2D Aero Field\nASCII\n"
         << "DATASET STRUCTURED_POINTS\n"
         << "DIMENSIONS " << nx << " " << ny << " 1\n"
         << "ORIGIN 0 0 0\n"
@@ -764,7 +764,7 @@ bool AeroTunnel3D::export_vtk(const std::string& path) const {
     const int nx = lbm_.nx(), ny = lbm_.ny(), nz = lbm_.nz();
     const double scale = cfg_.wind_speed_ms / cfg_.u_lattice;
 
-    out << "# vtk DataFile Version 3.0\nAetherPhysics 3D Aero Field\nASCII\n"
+    out << "# vtk DataFile Version 3.0\nNoGravity 3D Aero Field\nASCII\n"
         << "DATASET STRUCTURED_POINTS\n"
         << "DIMENSIONS " << nx << " " << ny << " " << nz << "\n"
         << "ORIGIN 0 0 0\n"
@@ -823,4 +823,4 @@ bool AeroTunnel3D::export_midplane_ppm(const std::string& path) const {
     return true;
 }
 
-} // namespace aether
+} // namespace nogravity
