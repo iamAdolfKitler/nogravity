@@ -51,6 +51,8 @@ struct EngineSpec {
 
     // Cylinder crank phase offsets in 720-deg cycle (e.g., I4: {0, 540, 180, 360} for 1-3-4-2)
     std::vector<double> crank_phase_deg = {0.0, 540.0, 180.0, 360.0};
+    // Optional bank tilt angle from +Y axis in degrees (0=inline, +/-36=V10 72deg, +/-90=Boxer)
+    std::vector<double> bank_angle_deg;
 };
 
 struct CylinderState {
@@ -62,14 +64,21 @@ struct CylinderState {
     double fresh_air_mass_kg = 0.0;
     double fuel_mass_kg = 0.0;
     double burned_fraction = 0.0;
-    double piston_pos_m = 0.0;      // Relative to crank center
+    double piston_pos_m = 0.0;      // Relative to crank center along cylinder axis
     double piston_vel_ms = 0.0;
+    double crank_pin_x_m = 0.0;     // 2D cross-section world pin coords (+X right, +Y up)
+    double crank_pin_y_m = 0.0;
+    double rod_angle_rad = 0.0;     // Conrod angle in local cylinder frame
     double intake_lift_norm = 0.0;
     double exhaust_lift_norm = 0.0;
+    double mdot_in_kg_s = 0.0;
+    double mdot_exh_kg_s = 0.0;
     double gas_torque_nm = 0.0;
     double inertia_torque_nm = 0.0;
     double indicated_work_j = 0.0;  // Accumulated in current cycle
     double last_cycle_imep_pa = 0.0;
+    double last_peak_pressure_pa = 101325.0;
+    double last_blowdown_pressure_pa = 101325.0;
 
     // Internal cycle tracking
     bool ign_triggered = false;
@@ -78,6 +87,7 @@ struct CylinderState {
     double ref_v_m3 = 0.0;
     double ref_t_k = 300.0;
     double prev_volume_m3 = 0.0;
+    double cycle_peak_pressure_pa = 101325.0;
 };
 
 struct EngineControls {
@@ -98,6 +108,9 @@ struct EngineTelemetry {
     double brake_torque_nm = 0.0;
     double brake_power_kw = 0.0;
     double fuel_flow_kg_s = 0.0;
+    double intake_air_flow_kg_s = 0.0;
+    double exhaust_flow_kg_s = 0.0;
+    double volumetric_efficiency = 0.0;
 };
 
 class EngineSimulator {

@@ -12,6 +12,9 @@ EngineSimulator::EngineSimulator(const EngineSpec& spec) : spec_(spec) {
             spec_.crank_phase_deg[static_cast<std::size_t>(i)] = (720.0 * i) / std::max(1, spec_.num_cylinders);
         }
     }
+    if (static_cast<int>(spec_.bank_angle_deg.size()) != spec_.num_cylinders) {
+        spec_.bank_angle_deg.resize(static_cast<std::size_t>(spec_.num_cylinders), 0.0);
+    }
     reset(900.0);
 }
 
@@ -41,7 +44,10 @@ void EngineSimulator::reset(double initial_rpm) {
     crank_angle_rad_ = 0.0;
     crank_omega_rad_s_ = initial_rpm * (kTwoPi / 60.0);
 
-    plenum_pressure_pa_ = spec_.ambient_pressure_pa * 0.65;
+    double stopped_atm_pa = std::min(spec_.ambient_pressure_pa, 101325.0);
+    plenum_pressure_pa_ = (initial_rpm < 50.0)
+                        ? stopped_atm_pa
+                        : spec_.ambient_pressure_pa * 0.65;
     plenum_temp_k_ = spec_.ambient_temp_k;
     plenum_mass_kg_ = thermo::ideal_gas_mass(plenum_pressure_pa_, spec_.intake_plenum_vol_m3, plenum_temp_k_);
 
@@ -62,21 +68,45 @@ void EngineSimulator::reset(double initial_rpm) {
 
         c.piston_pos_m = sc.piston_pos;
         c.piston_vel_ms = sc.piston_vel;
+        double beta = math::deg_to_rad(spec_.bank_angle_deg[static_cast<std::size_t>(i)]);
+        c.crank_pin_x_m = r * std::sin(theta_rad + beta);
+        c.crank_pin_y_m = r * std::cos(theta_rad + beta);
+        c.rod_angle_rad = sc.rod_angle;
+        c.mdot_in_kg_s = 0.0;
+        c.mdot_exh_kg_s = 0.0;
         c.volume_m3 = v_clear + area * std::max(0.0, x_tdc - sc.piston_pos);
         c.prev_volume_m3 = c.volume_m3;
-        c.pressure_pa = (ph_deg > 180.0 && ph_deg < 360.0)
-            ? spec_.ambient_pressure_pa * std::pow( (v_clear + area * spec_.stroke_m) / c.volume_m3, 1.32 )
-            : spec_.ambient_pressure_pa;
-        c.temperature_k = (ph_deg >= 360.0 && ph_deg < 540.0) ? 950.0 : 340.0;
-        c.gas_mass_kg = thermo::ideal_gas_mass(c.pressure_pa, c.volume_m3, c.temperature_k);
-        double afr = spec_.stoich_afr / std::max(spec_.equivalence_ratio, 0.2);
-        c.fresh_air_mass_kg = (ph_deg < 360.0) ? (c.gas_mass_kg * 0.85) : 0.0;
-        c.fuel_mass_kg = c.fresh_air_mass_kg / afr;
-        c.burned_fraction = (ph_deg >= 360.0) ? 1.0 : 0.0;
-        c.ign_triggered = (ph_deg >= 340.0);
+        if (initial_rpm < 50.0) {
+            c.pressure_pa = stopped_atm_pa;
+            c.temperature_k = spec_.ambient_temp_k;
+            c.gas_mass_kg = thermo::ideal_gas_mass(c.pressure_pa, c.volume_m3, c.temperature_k);
+            c.fresh_air_mass_kg = (ph_deg < 360.0) ? (c.gas_mass_kg * 0.70) : 0.0;
+            c.fuel_mass_kg = 0.0;
+            c.burned_fraction = 1.0;
+            c.ign_triggered = true;
+        } else {
+            c.pressure_pa = (ph_deg > 180.0 && ph_deg < 360.0)
+                ? spec_.ambient_pressure_pa * std::pow( (v_clear + area * spec_.stroke_m) / c.volume_m3, 1.32 )
+                : spec_.ambient_pressure_pa;
+            c.temperature_k = (ph_deg >= 360.0 && ph_deg < 540.0) ? 950.0 : 340.0;
+            c.gas_mass_kg = thermo::ideal_gas_mass(c.pressure_pa, c.volume_m3, c.temperature_k);
+            double afr = spec_.stoich_afr / std::max(spec_.equivalence_ratio, 0.2);
+            c.fresh_air_mass_kg = (ph_deg < 360.0) ? (c.gas_mass_kg * 0.85) : 0.0;
+            c.fuel_mass_kg = c.fresh_air_mass_kg / afr;
+            c.burned_fraction = (ph_deg >= 360.0) ? 1.0 : 0.0;
+            c.ign_triggered = (ph_deg >= 340.0);
+        }
         c.ign_burnable_fuel_kg = 0.0;
         c.indicated_work_j = 0.0;
         c.last_cycle_imep_pa = 0.0;
+        if (initial_rpm < 50.0) {
+            c.last_peak_pressure_pa = stopped_atm_pa;
+            c.last_blowdown_pressure_pa = stopped_atm_pa;
+        } else {
+            c.last_peak_pressure_pa = spec_.ambient_pressure_pa * 12.0;
+            c.last_blowdown_pressure_pa = spec_.ambient_pressure_pa * 2.2;
+        }
+        c.cycle_peak_pressure_pa = c.last_peak_pressure_pa;
         c.ref_p_pa = spec_.ambient_pressure_pa;
         c.ref_v_m3 = v_clear + area * spec_.stroke_m;
         c.ref_t_k = spec_.ambient_temp_k;
@@ -115,11 +145,14 @@ void EngineSimulator::step_sub(double sub_dt, const EngineControls& controls) {
     const double mean_sp = 2.0 * spec_.stroke_m * std::abs(rpm) / 60.0;
 
     // 1. Throttle -> Intake Plenum mass & energy balance
-    double thr = math::clamp(controls.throttle, 0.015, 1.0);
-    // Nonlinear butterfly area curve (~sin^2 or quadratic opening)
-    double thr_area = spec_.max_throttle_area_m2 * (0.008 + 0.992 * thr * thr);
+    double thr = math::clamp(controls.throttle, 0.0, 1.0);
+    // Real butterfly valve area curve: tight closed seal (0.0020 idle bleed) up to full WOT opening
+    double thr_area = spec_.max_throttle_area_m2 * (0.0020 + 0.9980 * std::pow(thr, 1.65));
+    double intake_src_pa = (controls.fuel_cut && rpm < 60.0 && controls.starter_torque_nm <= 0.1)
+                         ? std::min(spec_.ambient_pressure_pa, 101325.0)
+                         : spec_.ambient_pressure_pa;
     double mdot_thr = thermo::orifice_mass_flow(
-        spec_.ambient_pressure_pa, spec_.ambient_temp_k,
+        intake_src_pa, spec_.ambient_temp_k,
         plenum_pressure_pa_, plenum_temp_k_,
         thr_area, 0.80, 1.4, 287.058);
 
@@ -132,8 +165,12 @@ void EngineSimulator::step_sub(double sub_dt, const EngineControls& controls) {
     double sum_inertia_torque = 0.0;
     double eff_inertia = spec_.flywheel_inertia_kgm2;
     double fuel_burned_rate_total = 0.0;
+    double total_mdot_exh_cyls = 0.0;
 
-    const double ign_angle_deg = 360.0 - math::clamp(controls.spark_advance_deg, 0.0, 55.0);
+    // Crank-speed timing retard near TDC during low-RPM cranking (<600 RPM) so starter isn't kicked backwards
+    double crank_blend = math::clamp((rpm - 120.0) / 480.0, 0.0, 1.0);
+    double eff_spark = 6.0 + (math::clamp(controls.spark_advance_deg, 0.0, 55.0) - 6.0) * crank_blend;
+    const double ign_angle_deg = 360.0 - eff_spark;
     const bool rev_limited = (rpm > spec_.redline_rpm) || controls.fuel_cut;
 
     for (int i = 0; i < spec_.num_cylinders; ++i) {
@@ -147,6 +184,8 @@ void EngineSimulator::step_sub(double sub_dt, const EngineControls& controls) {
         // Detect new 720-deg cycle wrap -> record IMEP & reset cycle work
         if (prev_cyc_deg > 600.0 && cyc_deg < 120.0) {
             c.last_cycle_imep_pa = c.indicated_work_j / std::max(v_swept, 1e-9);
+            c.last_peak_pressure_pa = c.cycle_peak_pressure_pa;
+            c.cycle_peak_pressure_pa = c.pressure_pa;
             c.indicated_work_j = 0.0;
             c.ign_triggered = false;
             c.ign_burnable_fuel_kg = 0.0;
@@ -163,6 +202,10 @@ void EngineSimulator::step_sub(double sub_dt, const EngineControls& controls) {
         c.volume_m3 = V;
         c.piston_pos_m = sc.piston_pos;
         c.piston_vel_ms = sc.piston_vel;
+        double beta = math::deg_to_rad(spec_.bank_angle_deg[static_cast<std::size_t>(i)]);
+        c.crank_pin_x_m = r * std::sin(cyc_rad + beta);
+        c.crank_pin_y_m = r * std::cos(cyc_rad + beta);
+        c.rod_angle_rad = sc.rod_angle;
 
         // Reference state at IVC (~225 deg) for Woschni correlation
         if (prev_cyc_deg < spec_.intake_close_deg && cyc_deg >= spec_.intake_close_deg) {
@@ -189,6 +232,9 @@ void EngineSimulator::step_sub(double sub_dt, const EngineControls& controls) {
             spec_.exhaust_backpressure_pa, 750.0,
             spec_.exhaust_valve_area_m2 * c.exhaust_lift_norm,
             spec_.valve_discharge_coeff, gp.gamma, gp.R);
+        c.mdot_in_kg_s = mdot_in;
+        c.mdot_exh_kg_s = mdot_exh;
+        total_mdot_exh_cyls += mdot_exh;
 
         // Accumulate plenum coupling
         total_mdot_into_cyls += mdot_in;
@@ -198,12 +244,13 @@ void EngineSimulator::step_sub(double sub_dt, const EngineControls& controls) {
             total_hdot_plenum -= mdot_in * gp.cp * c.temperature_k;
         }
 
-        // Track fresh air & injected fuel (port fuel injection into intake flow)
+        // Track fresh air & injected fuel (port fuel injection with slight cold-start crank enrichment < 450 RPM)
         if (mdot_in > 0.0) {
             double dm_air = mdot_in * sub_dt;
             c.fresh_air_mass_kg += dm_air;
             if (!rev_limited) {
-                c.fuel_mass_kg += dm_air / afr;
+                double crank_enrich = (rpm < 450.0) ? 1.20 : 1.0;
+                c.fuel_mass_kg += (dm_air / afr) * crank_enrich;
             }
         }
 
@@ -238,11 +285,14 @@ void EngineSimulator::step_sub(double sub_dt, const EngineControls& controls) {
             }
         }
 
-        // Woschni convective heat transfer to cylinder walls
+        // Woschni convective heat transfer to cylinder walls (damp heat soak at very low cranking speeds so cold air still ignites)
         double p_motored = c.ref_p_pa * std::pow(std::max(c.ref_v_m3, 1e-9) / std::max(V, 1e-9), 1.32);
         double h_wall = thermo::woschni_htc(
             spec_.bore_m, c.pressure_pa, c.temperature_k, mean_sp, p_motored,
             c.ref_p_pa, c.ref_v_m3, c.ref_t_k, V, comb_active);
+        if (rpm < 500.0) {
+            h_wall *= (0.20 + 0.80 * math::clamp(rpm / 500.0, 0.0, 1.0));
+        }
         double liner_height = std::max(0.005, x_tdc - sc.piston_pos + v_clear / area);
         double wall_area = 2.0 * area + kPi * spec_.bore_m * liner_height;
         double qdot_wall = h_wall * wall_area * (c.temperature_k - spec_.cylinder_wall_temp_k);
@@ -266,6 +316,16 @@ void EngineSimulator::step_sub(double sub_dt, const EngineControls& controls) {
         }
         c.temperature_k = math::clamp(c.temperature_k + dTdt * sub_dt, 180.0, 3800.0);
         c.pressure_pa = thermo::ideal_gas_pressure(c.gas_mass_kg, c.temperature_k, V, gp.R);
+        if (c.pressure_pa > c.cycle_peak_pressure_pa) {
+            c.cycle_peak_pressure_pa = c.pressure_pa;
+        }
+        if (cyc_deg >= 350.0 && cyc_deg < spec_.exhaust_open_deg && c.cycle_peak_pressure_pa > c.last_peak_pressure_pa) {
+            c.last_peak_pressure_pa = c.cycle_peak_pressure_pa;
+        }
+        if (prev_cyc_deg < spec_.exhaust_open_deg && cyc_deg >= spec_.exhaust_open_deg) {
+            c.last_blowdown_pressure_pa = c.pressure_pa;
+            c.last_peak_pressure_pa = c.cycle_peak_pressure_pa;
+        }
 
         // Indicated work & crank torque
         c.indicated_work_j += (c.pressure_pa - spec_.ambient_pressure_pa) * dV_step;
@@ -290,15 +350,18 @@ void EngineSimulator::step_sub(double sub_dt, const EngineControls& controls) {
     plenum_temp_k_ = math::clamp(plenum_temp_k_ + dT_plenum * sub_dt, 220.0, 450.0);
     plenum_pressure_pa_ = thermo::ideal_gas_pressure(plenum_mass_kg_, plenum_temp_k_, spec_.intake_plenum_vol_m3, 287.058);
 
-    // 3. Friction torque (Chen-Flynn / Speed-dependent mechanical friction)
+    // 3. Friction torque (Chen-Flynn + Windage + Valvetrain/Accessory drag for realistic overrun engine braking)
     double p_max = 0.0;
     for (const auto& c : cylinders_) p_max = std::max(p_max, c.pressure_pa);
-    double fmep_pa = 32000.0 + 0.004 * p_max + 900.0 * mean_sp + 180.0 * mean_sp * mean_sp;
+    double fmep_pa = 36000.0 + 0.004 * p_max + 1350.0 * mean_sp + 290.0 * mean_sp * mean_sp;
     double friction_torque = (fmep_pa * displacement_m3()) / (4.0 * kPi);
     if (omega < 0.0) friction_torque = -friction_torque;
     if (std::abs(omega) < 5.0) friction_torque *= (std::abs(omega) / 5.0);
 
-    // 4. Integrate crankshaft rotation
+    // 4. Integrate crankshaft rotation (Bendix starter engages reflected armature inertia when cranking)
+    if (controls.starter_torque_nm > 1.0) {
+        eff_inertia += 0.45;
+    }
     double net_torque = sum_gas_torque + sum_inertia_torque + controls.starter_torque_nm
                       - friction_torque - controls.load_torque_nm;
     double alpha = net_torque / std::max(eff_inertia, 1e-4);
@@ -319,6 +382,11 @@ void EngineSimulator::step_sub(double sub_dt, const EngineControls& controls) {
     telemetry_.brake_torque_nm = math::lerp(telemetry_.brake_torque_nm, inst_brake, blend);
     telemetry_.brake_power_kw = (telemetry_.brake_torque_nm * crank_omega_rad_s_) * 1e-3;
     telemetry_.fuel_flow_kg_s = math::lerp(telemetry_.fuel_flow_kg_s, fuel_burned_rate_total, blend);
+    telemetry_.intake_air_flow_kg_s = math::lerp(telemetry_.intake_air_flow_kg_s, std::max(0.0, total_mdot_into_cyls), blend);
+    telemetry_.exhaust_flow_kg_s = total_mdot_exh_cyls;
+    double rho_amb = spec_.ambient_pressure_pa / (287.058 * spec_.ambient_temp_k);
+    double theo_air_kg_s = 0.5 * displacement_m3() * (std::abs(rpm) / 60.0) * rho_amb;
+    telemetry_.volumetric_efficiency = (theo_air_kg_s > 1e-6) ? (telemetry_.intake_air_flow_kg_s / theo_air_kg_s) : 0.0;
 }
 
 EngineSimulator::RigidBodyRig EngineSimulator::build_rigid_body_rig(PhysicsWorld& world, const Vec3& origin) const {

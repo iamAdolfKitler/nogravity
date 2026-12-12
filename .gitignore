@@ -1,5 +1,6 @@
-# Separate wind tunnel simulator project
+# Separate application projects
 wind_tunnel_sim/
+manifold/
 
 # Build artifacts
 build/
